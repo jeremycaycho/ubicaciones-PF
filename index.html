@@ -264,6 +264,7 @@
   #avanceHint a{color:var(--accent);}
   #revBody tr.marca-rojo td{background:rgba(239,68,68,.24);}
   #revBody tr.marca-amarillo td{background:rgba(250,204,21,.22);}
+  #revBody tr.marca-azul td{background:rgba(59,130,246,.28);}
   .celda-desc{min-width:190px; max-width:260px; white-space:normal !important; font-size:12px; line-height:1.3;}
   .lote-letras{color:#f87171; font-weight:700;}
   .hint-rev{font-size:11.5px; color:var(--muted);}
@@ -370,6 +371,7 @@
         <option>MMONTALVO</option>
         <option>YUBICKSA</option>
         <option>EDWIN</option>
+        <option>JSANDOVAL</option>
       </select>
       <div class="pin-dots" id="pinDots">
         <span></span><span></span><span></span><span></span>
@@ -1092,7 +1094,7 @@ function logout(){
    Ven los registros de TODOS los usuarios, filtran por proveedor y marcan cada fila como
    Ingresado / Corregir lote / No ingresado. El cambio se manda a la hoja Registros (columna
    Estado). Los demás usuarios no ven nada de esto y su app funciona exactamente igual. */
-const USUARIOS_REVISORES = ["YUBICKSA","EDWIN"];
+const USUARIOS_REVISORES = ["YUBICKSA","EDWIN","JSANDOVAL"];
 function esRevisor(){ return USUARIOS_REVISORES.includes(currentUser); }
 function nombreBonito(u){ u = String(u||""); return u.charAt(0).toUpperCase() + u.slice(1).toLowerCase(); }
 let revColFiltros = {}; // columna (0..12 = Proveedor..Hora) -> Set de valores permitidos
@@ -1156,7 +1158,7 @@ function colorearLote(lote){
   return str.replace(/([A-Za-z]+)|([^A-Za-z]+)/g, (_m, letras, otros)=> letras ? '<span class="lote-letras">' + escAttr(letras) + '</span>' : escAttr(otros));
 }
 /* ---- Marcado de filas (un clic pinta la fila; cada usuario tiene su color y sus marcas, guardadas en su propio equipo) ---- */
-const COLOR_MARCA = { YUBICKSA: "rojo", EDWIN: "amarillo" };
+const COLOR_MARCA = { YUBICKSA: "rojo", EDWIN: "amarillo", JSANDOVAL: "azul" };
 function claveMarcas(){ return "ubicaciones_marcas_v1_" + currentUser; }
 function cargarMarcas(){ try{ return JSON.parse(localStorage.getItem(claveMarcas()) || "{}"); }catch(_e){ return {}; } }
 function guardarMarcas(m){ try{ localStorage.setItem(claveMarcas(), JSON.stringify(m)); }catch(_e){} }
@@ -1296,7 +1298,7 @@ function renderRevision(desdeSync){
       <td>${escAttr(r.fechaKey)}</td><td>${escAttr(r.hora)}</td>
     </tr>`;
   }).join("");
-  document.getElementById("revHint").textContent = "Toca una fila para marcarla (tu color: " + (COLOR_MARCA[currentUser] === "rojo" ? "rojo" : "amarillo") + "). Vuelve a tocarla para quitar la marca.";
+  document.getElementById("revHint").textContent = "Toca una fila para marcarla (tu color: " + (COLOR_MARCA[currentUser] || "amarillo") + "). Vuelve a tocarla para quitar la marca.";
   document.getElementById("revEmpty").style.display = rows.length ? "none" : "block";
   marcarChips();
 }
@@ -1633,7 +1635,7 @@ document.getElementById("menuCambiarPin").addEventListener("click", async ()=>{
 /* ---------- GESTIÓN DE USUARIOS (solo JCAYCHO) ---------- */
 document.getElementById("menuAdminUsuarios").addEventListener("click", async ()=>{
   closeMenu();
-  const listaUsuarios = ["JCAYCHO","DCARRANZA","LILACHI","JFAJARDO","SFAJARDO","RCARREÑO","RNORIEGA","JGUILLEN","MMONTALVO","YUBICKSA","EDWIN"];
+  const listaUsuarios = ["JCAYCHO","DCARRANZA","LILACHI","JFAJARDO","SFAJARDO","RCARREÑO","RNORIEGA","JGUILLEN","MMONTALVO","YUBICKSA","EDWIN","JSANDOVAL"];
   const elegido = prompt("¿A qué usuario le quieres cambiar la contraseña?\nEscribe el nombre exacto: " + listaUsuarios.join(", "));
   if(!elegido) return;
   const usuarioObjetivo = elegido.trim().toUpperCase();
