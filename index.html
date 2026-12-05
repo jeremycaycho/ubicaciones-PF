@@ -371,7 +371,7 @@
         <option>MMONTALVO</option>
         <option>YUBICKSA</option>
         <option>EDWIN</option>
-        <option>JSANDOVAL</option>
+        <option>SANDOVAL</option>
       </select>
       <div class="pin-dots" id="pinDots">
         <span></span><span></span><span></span><span></span>
@@ -1094,7 +1094,7 @@ function logout(){
    Ven los registros de TODOS los usuarios, filtran por proveedor y marcan cada fila como
    Ingresado / Corregir lote / No ingresado. El cambio se manda a la hoja Registros (columna
    Estado). Los demás usuarios no ven nada de esto y su app funciona exactamente igual. */
-const USUARIOS_REVISORES = ["YUBICKSA","EDWIN","JSANDOVAL"];
+const USUARIOS_REVISORES = ["YUBICKSA","EDWIN","SANDOVAL"];
 function esRevisor(){ return USUARIOS_REVISORES.includes(currentUser); }
 function nombreBonito(u){ u = String(u||""); return u.charAt(0).toUpperCase() + u.slice(1).toLowerCase(); }
 let revColFiltros = {}; // columna (0..12 = Proveedor..Hora) -> Set de valores permitidos
@@ -1158,7 +1158,7 @@ function colorearLote(lote){
   return str.replace(/([A-Za-z]+)|([^A-Za-z]+)/g, (_m, letras, otros)=> letras ? '<span class="lote-letras">' + escAttr(letras) + '</span>' : escAttr(otros));
 }
 /* ---- Marcado de filas (un clic pinta la fila; cada usuario tiene su color y sus marcas, guardadas en su propio equipo) ---- */
-const COLOR_MARCA = { YUBICKSA: "rojo", EDWIN: "amarillo", JSANDOVAL: "azul" };
+const COLOR_MARCA = { YUBICKSA: "rojo", EDWIN: "amarillo", SANDOVAL: "azul" };
 function claveMarcas(){ return "ubicaciones_marcas_v1_" + currentUser; }
 function cargarMarcas(){ try{ return JSON.parse(localStorage.getItem(claveMarcas()) || "{}"); }catch(_e){ return {}; } }
 function guardarMarcas(m){ try{ localStorage.setItem(claveMarcas(), JSON.stringify(m)); }catch(_e){} }
@@ -1635,7 +1635,7 @@ document.getElementById("menuCambiarPin").addEventListener("click", async ()=>{
 /* ---------- GESTIÓN DE USUARIOS (solo JCAYCHO) ---------- */
 document.getElementById("menuAdminUsuarios").addEventListener("click", async ()=>{
   closeMenu();
-  const listaUsuarios = ["JCAYCHO","DCARRANZA","LILACHI","JFAJARDO","SFAJARDO","RCARREÑO","RNORIEGA","JGUILLEN","MMONTALVO","YUBICKSA","EDWIN","JSANDOVAL"];
+  const listaUsuarios = ["JCAYCHO","DCARRANZA","LILACHI","JFAJARDO","SFAJARDO","RCARREÑO","RNORIEGA","JGUILLEN","MMONTALVO","YUBICKSA","EDWIN","SANDOVAL"];
   const elegido = prompt("¿A qué usuario le quieres cambiar la contraseña?\nEscribe el nombre exacto: " + listaUsuarios.join(", "));
   if(!elegido) return;
   const usuarioObjetivo = elegido.trim().toUpperCase();
