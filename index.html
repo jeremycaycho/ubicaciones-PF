@@ -265,6 +265,7 @@
   #revBody tr.marca-rojo td{background:rgba(239,68,68,.24);}
   #revBody tr.marca-amarillo td{background:rgba(250,204,21,.22);}
   #revBody tr.marca-azul td{background:rgba(59,130,246,.28);}
+  #revBody tr.marca-verde td{background:rgba(34,197,94,.26);}
   .celda-desc{min-width:190px; max-width:260px; white-space:normal !important; font-size:12px; line-height:1.3;}
   .lote-letras{color:#f87171; font-weight:700;}
   .hint-rev{font-size:11.5px; color:var(--muted);}
@@ -372,6 +373,7 @@
         <option>YUBICKSA</option>
         <option>EDWIN</option>
         <option>SANDOVAL</option>
+        <option>JPADMIN</option>
       </select>
       <div class="pin-dots" id="pinDots">
         <span></span><span></span><span></span><span></span>
@@ -865,7 +867,7 @@ function editarCampoLocal(id, campo, valor){
 /* ---------- EDITAR REGISTRO: cambiar proveedor (todos) y corregir todos los datos (YUBICKSA y EDWIN) ---------- */
 let registroEditandoId = null, registroEditandoModo = "proveedor";
 function abrirModalRegistro(id, modo){
-  if(modo === "completo" && !esRevisor()) modo = "proveedor";
+  if(modo === "completo" && !puedeRevisar()) modo = "proveedor";
   const r = loadRows().find(x=> String(x.id) === String(id));
   if(!r){ showToast("No se encontró el registro"); return; }
   registroEditandoId = id; registroEditandoModo = modo;
@@ -1076,11 +1078,12 @@ function completarLogin(user, cambioUsado){
 }
 function actualizarMenuUsuario(){
   document.getElementById("menuCambiarPin").style.display = cambioPinDisponible ? "" : "none";
-  document.getElementById("menuAdminUsuarios").style.display = (currentUser === USUARIO_ADMIN) ? "" : "none";
+  document.getElementById("menuAdminUsuarios").style.display = (currentUser === USUARIO_ADMIN || esTodoAcceso()) ? "" : "none";
   // Los revisores (YUBICKSA / EDWIN) no capturan: ven la vista de revisión en lugar de la captura
   const rev = esRevisor();
   ["menuRevision","menuAvance"].forEach(id=> document.getElementById(id).style.display = rev ? "" : "none");
   ["menuProveedores","menuHistorial"].forEach(id=> document.getElementById(id).style.display = rev ? "none" : "");
+  if(esTodoAcceso()) ["menuRevision","menuAvance"].forEach(id=> document.getElementById(id).style.display = "");
 }
 function logout(){
   currentUser = null; currentPin=""; renderPin();
@@ -1096,6 +1099,10 @@ function logout(){
    Estado). Los demás usuarios no ven nada de esto y su app funciona exactamente igual. */
 const USUARIOS_REVISORES = ["YUBICKSA","EDWIN","SANDOVAL"];
 function esRevisor(){ return USUARIOS_REVISORES.includes(currentUser); }
+// Usuario con TODOS los accesos: captura como los usuarios normales y, además, tiene en el menú Registros y Avance con los mismos permisos que YUBICKSA / EDWIN / SANDOVAL
+const USUARIOS_TODO_ACCESO = ["JPADMIN"];
+function esTodoAcceso(){ return USUARIOS_TODO_ACCESO.includes(currentUser); }
+function puedeRevisar(){ return esRevisor() || esTodoAcceso(); }
 function nombreBonito(u){ u = String(u||""); return u.charAt(0).toUpperCase() + u.slice(1).toLowerCase(); }
 let revColFiltros = {}; // columna (0..12 = Proveedor..Hora) -> Set de valores permitidos
 let revFilasAntesCol = [];
@@ -1124,6 +1131,7 @@ function marcarChips(){
   document.querySelectorAll('.chips-rev[data-grupo="estado"] button').forEach(b=> b.classList.toggle("activa", b.dataset.v === revEstado));
 }
 function irAPestanaRevision(cual){
+  document.querySelectorAll(".revUser").forEach(el=> el.textContent = currentUser + " · " + todayKey());
   if(cual === "avance"){ renderAvance(); showScreen("screen-avance"); }
   else { renderRevision(); showScreen("screen-revision"); }
 }
@@ -1158,7 +1166,7 @@ function colorearLote(lote){
   return str.replace(/([A-Za-z]+)|([^A-Za-z]+)/g, (_m, letras, otros)=> letras ? '<span class="lote-letras">' + escAttr(letras) + '</span>' : escAttr(otros));
 }
 /* ---- Marcado de filas (un clic pinta la fila; cada usuario tiene su color y sus marcas, guardadas en su propio equipo) ---- */
-const COLOR_MARCA = { YUBICKSA: "rojo", EDWIN: "amarillo", SANDOVAL: "azul" };
+const COLOR_MARCA = { YUBICKSA: "rojo", EDWIN: "amarillo", SANDOVAL: "azul", JPADMIN: "verde" };
 function claveMarcas(){ return "ubicaciones_marcas_v1_" + currentUser; }
 function cargarMarcas(){ try{ return JSON.parse(localStorage.getItem(claveMarcas()) || "{}"); }catch(_e){ return {}; } }
 function guardarMarcas(m){ try{ localStorage.setItem(claveMarcas(), JSON.stringify(m)); }catch(_e){} }
@@ -1537,7 +1545,7 @@ document.getElementById("modalEstadoOverlay").addEventListener("click", (e)=>{
 });
 // Envía a Google Sheets los cambios de estado hechos aquí (solo los puede mandar un revisor).
 async function pushEstados(){
-  if(!esRevisor()) return;
+  if(!puedeRevisar()) return;
   const pendientes = loadRows().filter(r=>r.estadoPendiente);
   if(pendientes.length === 0) return;
   const enviados = new Map(pendientes.map(r=>[String(r.id), r.estadoTexto]));
@@ -1635,7 +1643,7 @@ document.getElementById("menuCambiarPin").addEventListener("click", async ()=>{
 /* ---------- GESTIÓN DE USUARIOS (solo JCAYCHO) ---------- */
 document.getElementById("menuAdminUsuarios").addEventListener("click", async ()=>{
   closeMenu();
-  const listaUsuarios = ["JCAYCHO","DCARRANZA","LILACHI","JFAJARDO","SFAJARDO","RCARREÑO","RNORIEGA","JGUILLEN","MMONTALVO","YUBICKSA","EDWIN","SANDOVAL"];
+  const listaUsuarios = ["JCAYCHO","DCARRANZA","LILACHI","JFAJARDO","SFAJARDO","RCARREÑO","RNORIEGA","JGUILLEN","MMONTALVO","YUBICKSA","EDWIN","SANDOVAL","JPADMIN"];
   const elegido = prompt("¿A qué usuario le quieres cambiar la contraseña?\nEscribe el nombre exacto: " + listaUsuarios.join(", "));
   if(!elegido) return;
   const usuarioObjetivo = elegido.trim().toUpperCase();
