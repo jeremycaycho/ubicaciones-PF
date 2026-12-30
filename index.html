@@ -623,6 +623,7 @@
 <div class="menu-overlay" id="menuOverlay">
   <div class="menu-panel">
     <h3>Menú</h3>
+    <button class="menu-item" id="menuNuevaUbic" style="display:none;"><span class="ico">➕</span> Nueva ubicación</button>
     <button class="menu-item" id="menuRevision" style="display:none;"><span class="ico">📋</span> Registros</button>
     <button class="menu-item" id="menuAvance" style="display:none;"><span class="ico">📊</span> Avance por proveedor</button>
     <button class="menu-item" id="menuProveedores"><span class="ico">📋</span> Proveedores</button>
@@ -1084,6 +1085,7 @@ function actualizarMenuUsuario(){
   ["menuRevision","menuAvance"].forEach(id=> document.getElementById(id).style.display = rev ? "" : "none");
   ["menuProveedores","menuHistorial"].forEach(id=> document.getElementById(id).style.display = rev ? "none" : "");
   if(esTodoAcceso()) ["menuRevision","menuAvance"].forEach(id=> document.getElementById(id).style.display = "");
+  document.getElementById("menuNuevaUbic").style.display = esTodoAcceso() ? "" : "none";
 }
 function logout(){
   currentUser = null; currentPin=""; renderPin();
@@ -1515,6 +1517,7 @@ document.getElementById("btnLimpiarFiltrosCol").addEventListener("click", ()=>{
 document.getElementById("revBuscar").addEventListener("input", (e)=>{ revBuscar = e.target.value.trim(); renderRevision(); });
 document.getElementById("btnMenuRev").addEventListener("click", openMenu);
 document.getElementById("btnMenuAv").addEventListener("click", openMenu);
+document.getElementById("menuNuevaUbic").addEventListener("click", ()=>{ closeMenu(); showScreen("screen-home"); });
 document.getElementById("menuRevision").addEventListener("click", ()=>{ closeMenu(); irAPestanaRevision("revision"); });
 document.getElementById("menuAvance").addEventListener("click", ()=>{ closeMenu(); irAPestanaRevision("avance"); });
 
